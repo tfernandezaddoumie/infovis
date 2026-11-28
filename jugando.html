@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title> mis trabajos de infovis </title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============ ENVOLTORIO (las visualizaciones no se tocan) ============ */
+    :root{
+      --paper:#f3efe6;
+      --paper-2:#ebe5d8;
+      --ink:#1c1b19;
+      --ink-soft:#5d5a53;
+      --line:#d6cfbf;
+      --card:#fffdf8;
+      --raw:#e4572e;      /* acento RAWGraphs */
+      --flo:#4b3fd1;      /* acento Flourish */
+      --accent:var(--raw);
+      --serif:"Instrument Serif", Georgia, serif;
+      --sans:"IBM Plex Sans", system-ui, sans-serif;
+      --mono:"IBM Plex Mono", ui-monospace, monospace;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0}
+    body{
+      background:var(--paper);
+      color:var(--ink);
+      font-family:var(--sans);
+      line-height:1.45;
+      -webkit-font-smoothing:antialiased;
+    }
+    .wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+
+    /* ---------- Masthead ---------- */
+    .masthead{
+      padding:56px 0 28px;
+      border-bottom:1px solid var(--ink);
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:24px;
+      align-items:end;
+    }
+    .kicker{
+      font-family:var(--mono);
+      font-size:12px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:var(--ink-soft);
+      margin:0 0 14px;
+    }
+    .masthead h1{
+      font-family:var(--serif);
+      font-weight:400;
+      font-size:clamp(48px,8vw,104px);
+      line-height:.92;
+      letter-spacing:-.02em;
+      margin:0;
+    }
+    .masthead h1 em{font-style:italic;color:var(--accent);transition:color .4s}
+    .dek{
+      max-width:30ch;
+      font-size:16px;
+      color:var(--ink-soft);
+      margin:0;
+      text-align:right;
+    }
+    .dek strong{color:var(--ink);font-weight:600}
+
+    /* ---------- Índice / selector ---------- */
+    .index{
+      display:grid;
+      grid-template-columns:2fr 2fr;
+      gap:28px;
+      padding:28px 0 32px;
+    }
+    .group-label{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:12px;
+      border-bottom:1px solid var(--line);
+      padding-bottom:8px;
+      margin-bottom:14px;
+    }
+    .group-label b{
+      font-family:var(--mono);
+      font-weight:500;
+      font-size:12px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+    }
+    .group-label b::before{
+      content:"";
+      display:inline-block;
+      width:8px;height:8px;border-radius:50%;
+      margin-right:8px;
+      background:var(--dot);
+      vertical-align:1px;
+    }
+    .group-label small{
+      font-family:var(--serif);
+      font-style:italic;
+      font-size:16px;
+      color:var(--ink-soft);
+    }
+    .group[data-tool="raw"]{--dot:var(--raw)}
+    .group[data-tool="flo"]{--dot:var(--flo)}
+
+    .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+    .card{
+      all:unset;
+      cursor:pointer;
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:4px;
+      overflow:hidden;
+      transition:transform .25s ease, box-shadow .25s ease, border-color .25s;
+    }
+    .card:hover{transform:translateY(-3px);box-shadow:0 10px 24px -14px rgba(0,0,0,.35)}
+    .card:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+    .card[aria-current="true"]{
+      border-color:var(--dot);
+      box-shadow:0 0 0 2px var(--dot), 0 12px 28px -16px rgba(0,0,0,.4);
+    }
+    .thumb{
+      position:relative;
+      aspect-ratio:16/9;
+      background:var(--paper-2);
+      overflow:hidden;
+      border-bottom:1px solid var(--line);
+    }
+    .thumb img{
+      width:100%;height:100%;
+      object-fit:cover;object-position:left top;
+      display:block;
+      filter:grayscale(1) contrast(1.05);
+      opacity:.75;
+      transition:filter .35s, opacity .35s, transform .6s ease;
+    }
+    .card:hover .thumb img,
+    .card[aria-current="true"] .thumb img{filter:none;opacity:1;transform:scale(1.04)}
+    .num{
+      position:absolute;top:8px;left:10px;
+      font-family:var(--serif);
+      font-size:34px;line-height:1;
+      color:var(--ink);
+      text-shadow:0 0 6px var(--card),0 0 2px var(--card);
+    }
+    .card-body{padding:10px 12px 12px}
+    .card-title{display:block;font-weight:600;font-size:14px}
+    .card-sub{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+    .card .now{
+      position:absolute;top:10px;right:10px;
+      font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+      background:var(--dot);color:#fff;padding:3px 7px;border-radius:2px;
+      opacity:0;transform:translateY(-4px);transition:.25s;
+    }
+    .card[aria-current="true"] .now{opacity:1;transform:none}
+
+    /* ---------- Escenario ---------- */
+    .stage{
+      background:var(--card);
+      border:1px solid var(--ink);
+      border-radius:4px;
+      margin-bottom:40px;
+    }
+    .stage-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:24px;
+      padding:22px 26px 18px;
+      border-bottom:1px solid var(--line);
+    }
+    .tag{
+      display:inline-block;
+      font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+      color:#fff;background:var(--accent);
+      padding:4px 8px;border-radius:2px;
+      transition:background .4s;
+    }
+    .stage-head h2{
+      font-family:var(--serif);font-weight:400;
+      font-size:clamp(30px,4vw,46px);line-height:1;
+      margin:10px 0 6px;
+    }
+    .stage-head p{margin:0;color:var(--ink-soft);max-width:60ch}
+
+    .controls{display:flex;align-items:center;gap:14px;flex-shrink:0}
+    .ab{
+      display:none;
+      border:1px solid var(--ink);border-radius:999px;padding:3px;
+    }
+    .ab.show{display:inline-flex}
+    .ab button{
+      all:unset;cursor:pointer;
+      font-family:var(--mono);font-size:12px;
+      padding:6px 12px;border-radius:999px;
+      transition:background .2s,color .2s;
+    }
+    .ab button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+    .ab button:focus-visible{outline:2px solid var(--accent)}
+
+    .step{
+      all:unset;cursor:pointer;
+      width:38px;height:38px;border-radius:50%;
+      border:1px solid var(--ink);
+      display:grid;place-items:center;
+      font-size:16px;
+      transition:background .2s,color .2s;
+    }
+    .step:hover{background:var(--ink);color:var(--paper)}
+    .step:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .counter{font-family:var(--mono);font-size:13px;min-width:52px;text-align:center}
+    .counter b{font-weight:500;color:var(--ink)}
+    .counter span{color:var(--ink-soft)}
+
+    /* Paneles: el inactivo queda fuera de vista pero conserva el ancho,
+       así Flourish calcula bien su tamaño aunque no esté visible. */
+    .panels{position:relative;overflow:hidden}
+    .panel{
+      position:absolute;top:0;left:0;right:0;
+      visibility:hidden;opacity:0;pointer-events:none;
+    }
+    .panel.is-active{
+      position:relative;
+      visibility:visible;opacity:1;pointer-events:auto;
+      animation:enter .45s ease both;
+    }
+    @keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .frame{padding:24px 26px 28px;overflow-x:auto}
+
+    footer{
+      display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+      border-top:1px solid var(--ink);
+      padding:16px 0 40px;
+      font-family:var(--mono);font-size:12px;color:var(--ink-soft);
+    }
+    kbd{
+      font-family:var(--mono);font-size:11px;
+      border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;
+      padding:1px 5px;background:var(--card);color:var(--ink);
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width:900px){
+      .masthead{grid-template-columns:1fr}
+      .dek{text-align:left}
+      .index{grid-template-columns:1fr}
+    }
+    @media (max-width:560px){
+      .wrap{padding:0 16px}
+      .stage-head{flex-direction:column;align-items:flex-start}
+      .frame{padding:16px}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div>
+      <p class="kicker">Portfolio · Visualización de la información</p>
+      <h1>Mis trabajos<br>de <em>infovis</em></h1>
+    </div>
+    <p class="dek">Cuatro piezas, dos herramientas. <strong>Elegí una ficha</strong> para verla en grande.</p>
+  </header>
+
+  <!-- ================= ÍNDICE ================= -->
+  <nav class="index" aria-label="Elegir visualización">
+    <div class="group" data-tool="raw">
+      <div class="group-label"><b>RAWGraphs</b><small>dos gráficos</small></div>
+      <div class="cards">
+        <button class="card" data-target="v1">
+          <span class="thumb"><img src="viz.svg" alt="" onerror="this.remove()"><span class="num">01</span></span>
+          <span class="now">viendo</span>
+          <span class="card-body"><span class="card-title"></span><span class="card-sub"></span></span>
+        </button>
+        <button class="card" data-target="v2">
+          <span class="thumb"><img src="bumpchart.svg" alt="" onerror="this.remove()"><span class="num">02</span></span>
+          <span class="now">viendo</span>
+          <span class="card-body"><span class="card-title"></span><span class="card-sub"></span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="group" data-tool="flo">
+      <div class="group-label"><b>Flourish</b><small>un gráfico, dos alternativas</small></div>
+      <div class="cards">
+        <button class="card" data-target="v3">
+          <span class="thumb"><img src="https://public.flourish.studio/visualisation/31070007/thumbnail" alt="" onerror="this.remove()"><span class="num">03</span></span>
+          <span class="now">viendo</span>
+          <span class="card-body"><span class="card-title"></span><span class="card-sub"></span></span>
+        </button>
+        <button class="card" data-target="v4">
+          <span class="thumb"><img src="https://public.flourish.studio/visualisation/31070381/thumbnail" alt="" onerror="this.remove()"><span class="num">04</span></span>
+          <span class="now">viendo</span>
+          <span class="card-body"><span class="card-title"></span><span class="card-sub"></span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= ESCENARIO ================= -->
+  <main class="stage" aria-live="polite">
+    <div class="stage-head">
+      <div>
+        <span class="tag" id="stageTool"></span>
+        <h2 id="stageTitle"></h2>
+        <p id="stageSub"></p>
+      </div>
+      <div class="controls">
+        <div class="ab" id="ab" role="group" aria-label="Alternativa">
+          <button data-target="v3">Alt. A</button>
+          <button data-target="v4">Alt. B</button>
+        </div>
+        <button class="step" id="prev" aria-label="Anterior">←</button>
+        <span class="counter"><b id="cur">01</b> <span>/ 04</span></span>
+        <button class="step" id="next" aria-label="Siguiente">→</button>
+      </div>
+    </div>
+
+    <div class="panels">
+
+      <!-- 01 · RAWGraphs (sin cambios) -->
+      <section class="panel" id="v1">
+        <div class="frame">
+    <object data="viz.svg" type="image/svg+xml"> </object>
+        </div>
+      </section>
+
+      <!-- 02 · RAWGraphs (sin cambios) -->
+      <section class="panel" id="v2">
+        <div class="frame">
+    <object data="bumpchart.svg" type="image/svg+xml"> </object>
+        </div>
+      </section>
+
+      <!-- 03 · Flourish, alternativa A (sin cambios) -->
+      <section class="panel" id="v3">
+        <div class="frame">
+  <div class="flourish-embed flourish-chart" data-src="visualisation/31070007">
+    <script src="https://public.flourish.studio/resources/embed.js"></script>
+      <noscript><img src="https://public.flourish.studio/visualisation/31070007/thumbnail" width="100%" alt="chart visualization" /></noscript>
+    </div>
+    <div class="flourish-fallback" data-for="visualisation/31070007"><a href="https://public.flourish.studio/visualisation/31070007/visualisation.json?ref=embed-script">https://public.flourish.studio/visualisation/31070007/visualisation.json?ref=embed-script</a></div>
+        </div>
+      </section>
+
+      <!-- 04 · Flourish, alternativa B (sin cambios) -->
+      <section class="panel" id="v4">
+        <div class="frame">
+  <div class="flourish-embed flourish-chart" data-src="visualisation/31070381">
+    <script src="https://public.flourish.studio/resources/embed.js"></script>
+    <noscript><img src="https://public.flourish.studio/visualisation/31070381/thumbnail" width="100%" alt="chart visualization" /></noscript>
+  </div>
+  <div class="flourish-fallback" data-for="visualisation/31070381"><a href="https://public.flourish.studio/visualisation/31070381/visualisation.json?ref=embed-script">https://public.flourish.studio/visualisation/31070381/visualisation.json?ref=embed-script</a></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <span>Hecho con RAWGraphs y Flourish</span>
+    <span>Navegá con <kbd>←</kbd> <kbd>→</kbd> o con las teclas <kbd>1</kbd>–<kbd>4</kbd></span>
+  </footer>
+</div>
+
+<script>
+  /* ====== Editá títulos y subtítulos acá (un solo lugar) ====== */
+  const VIZ = {
+    v1: { tool: "RAWGraphs", accent: "--raw", title: "Visualización 01", sub: "Primer gráfico armado en RAWGraphs." },
+    v2: { tool: "RAWGraphs", accent: "--raw", title: "Bump chart",       sub: "Cómo cambian las posiciones del ranking a lo largo del tiempo." },
+    v3: { tool: "Flourish · Alt. A", accent: "--flo", title: "Alternativa A", sub: "Mismo gráfico, primera decisión de diseño." },
+    v4: { tool: "Flourish · Alt. B", accent: "--flo", title: "Alternativa B", sub: "Mismo gráfico, otra forma de contarlo." }
+  };
+  /* ============================================================ */
+
+  const order  = Object.keys(VIZ);
+  const cards  = document.querySelectorAll(".card");
+  const panels = document.querySelectorAll(".panel");
+  const ab     = document.getElementById("ab");
+  const root   = document.documentElement;
+
+  // Completa las fichas con los textos del config
+  cards.forEach(c => {
+    const v = VIZ[c.dataset.target];
+    c.querySelector(".card-title").textContent = v.title;
+    c.querySelector(".card-sub").textContent   = v.sub;
+    c.addEventListener("click", () => show(c.dataset.target));
+  });
+  ab.querySelectorAll("button").forEach(b => b.addEventListener("click", () => show(b.dataset.target)));
+
+  let current = null;
+  function show(id){
+    if (!VIZ[id]) id = order[0];
+    current = id;
+    const v = VIZ[id];
+
+    panels.forEach(p => p.classList.toggle("is-active", p.id === id));
+    cards.forEach(c => c.setAttribute("aria-current", c.dataset.target === id));
+
+    document.getElementById("stageTool").textContent  = v.tool;
+    document.getElementById("stageTitle").textContent = v.title;
+    document.getElementById("stageSub").textContent   = v.sub;
+    document.getElementById("cur").textContent        = String(order.indexOf(id) + 1).padStart(2, "0");
+    root.style.setProperty("--accent", `var(${v.accent})`);
+
+    const isFlo = id === "v3" || id === "v4";
+    ab.classList.toggle("show", isFlo);
+    ab.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.target === id));
+
+    history.replaceState(null, "", "#" + id);
+    window.dispatchEvent(new Event("resize"));
+  }
+
+  const step = d => show(order[(order.indexOf(current) + d + order.length) % order.length]);
+  document.getElementById("prev").addEventListener("click", () => step(-1));
+  document.getElementById("next").addEventListener("click", () => step(1));
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") step(1);
+    if (e.key === "ArrowLeft")  step(-1);
+    if (/^[1-4]$/.test(e.key))  show(order[+e.key - 1]);
+  });
+
+  show(location.hash.slice(1));
+</script>
+</body>
+</html>
