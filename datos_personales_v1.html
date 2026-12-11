@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Análisis de mis últimas 4 semanas · Datos personales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#FAFAF7; --card:#FFFFFF; --ink:#1E1E24; --ink2:#6B7280; --line:#E5E7EB;
+      --indigo:#3D4B8F; --coral:#E8604C; --amber:#E9B44C; --night:#14141B;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth; scroll-snap-type:y proximity}
+    body{margin:0;background:var(--bg);color:var(--ink);
+         font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         -webkit-font-smoothing:antialiased}
+    a{color:inherit}
+
+    /* progreso */
+    #progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--coral);z-index:20}
+
+    /* navegación lateral */
+    #dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:20;
+          display:flex;flex-direction:column;gap:12px}
+    #dots a{width:9px;height:9px;border-radius:50%;background:#C9CCD3;display:block;transition:all .25s}
+    #dots a.on{background:var(--coral);transform:scale(1.35)}
+    #dots.dark a{background:rgba(255,255,255,.35)}
+    #dots.dark a.on{background:var(--coral)}
+
+    /* slides */
+    .slide{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;
+           justify-content:center;padding:72px 6vw}
+    .wrap{width:100%;max-width:1040px;margin:0 auto}
+    .dark{background:var(--night);color:#fff}
+
+    /* portada */
+    .kicker{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--coral);margin:0 0 18px}
+    .cover h1{font-size:clamp(44px,7.2vw,92px);line-height:1;letter-spacing:-.035em;margin:0 0 22px;font-weight:800}
+    .cover h1 span{color:var(--coral)}
+    .cover .sub{font-size:clamp(17px,1.7vw,21px);line-height:1.5;color:#B8BBC6;max-width:620px;margin:0 0 56px}
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:900px}
+    .kpi{border-top:1px solid rgba(255,255,255,.18);padding-top:16px}
+    .kpi b{display:block;font-size:clamp(34px,4.2vw,52px);letter-spacing:-.03em;font-weight:800;line-height:1}
+    .kpi span{display:block;color:#9A9DAA;font-size:14px;line-height:1.45;margin-top:8px}
+    .scroll{margin-top:64px;font-size:13px;color:#9A9DAA;letter-spacing:.08em;text-transform:uppercase}
+    .scroll i{display:inline-block;animation:bob 1.8s ease-in-out infinite;font-style:normal}
+    @keyframes bob{50%{transform:translateY(6px)}}
+
+    /* capítulos */
+    .chapter{align-items:flex-start}
+    .chapter .num{font-size:clamp(90px,16vw,200px);font-weight:800;letter-spacing:-.05em;line-height:.9;color:var(--line);margin:0}
+    .chapter h2{font-size:clamp(34px,5vw,64px);letter-spacing:-.03em;line-height:1.05;margin:8px 0 14px;font-weight:800}
+    .chapter p{font-size:19px;color:var(--ink2);margin:0;max-width:560px;line-height:1.5}
+
+    /* slides de gráfico */
+    .chart-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:22px}
+    .chart-head h3{font-size:clamp(26px,3.2vw,40px);line-height:1.12;letter-spacing:-.025em;margin:6px 0 0;font-weight:800;max-width:640px}
+    .stat{text-align:right;flex:none}
+    .stat b{display:block;font-size:clamp(36px,4.4vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1}
+    .stat span{display:block;font-size:13px;color:var(--ink2);margin-top:6px;max-width:220px;margin-left:auto;line-height:1.4}
+    .c-indigo{color:var(--indigo)} .c-coral{color:var(--coral)}
+    .tag{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+    .frame{background:var(--card);border-radius:18px;padding:22px;border:1px solid rgba(0,0,0,.06);
+           box-shadow:0 10px 40px rgba(20,20,27,.05)}
+    .note{display:flex;gap:10px;align-items:baseline;margin-top:16px;color:var(--ink2);font-size:14px;line-height:1.5}
+    .note:before{content:"";flex:none;width:18px;height:2px;background:var(--coral);transform:translateY(-4px)}
+    .tableauPlaceholder, .tableauPlaceholder object{width:100% !important}
+    object.svg{display:block;width:100%;height:auto}
+
+    /* cierre */
+    .end h2{font-size:clamp(36px,5vw,64px);letter-spacing:-.03em;line-height:1.05;margin:0 0 40px;font-weight:800}
+    .lessons{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;max-width:980px}
+    .lessons div{border-top:2px solid var(--coral);padding-top:16px}
+    .lessons b{display:block;font-size:20px;margin-bottom:8px;letter-spacing:-.01em}
+    .lessons span{color:#9A9DAA;font-size:15px;line-height:1.5}
+    .foot{margin-top:72px;font-size:12.5px;color:#7D8090;line-height:1.6}
+
+    /* animación de entrada */
+    .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease, transform .8s ease}
+    .reveal.in{opacity:1;transform:none}
+
+    @media (max-width:760px){
+      .slide{padding:64px 20px}
+      .kpis,.lessons{grid-template-columns:1fr}
+      .chart-head{flex-direction:column;align-items:flex-start}
+      .stat{text-align:left} .stat span{margin-left:0}
+      #dots{display:none}
+      .frame{padding:10px}
+    }
+  </style>
+</head>
+<body>
+<div id="progress"></div>
+<nav id="dots" aria-label="Secciones"></nav>
+
+<!-- PORTADA -->
+<section class="slide dark cover" id="inicio" data-dark>
+  <div class="wrap reveal">
+    <h1>Análisis de mis<br>últimas 4 semanas</h1>
+    <p class="sub">Datos de mi reloj Garmin, del 9 de noviembre al 6 de diciembre de 2026.</p>
+    <div class="kpis">
+      <div class="kpi"><b>12.382</b><span>pasos por día en promedio</span></div>
+      <div class="kpi"><b class="c-coral">−28 h</b><span>de sueño contra lo que mi cuerpo pedía</span></div>
+      <div class="kpi"><b>4 de 4</b><span>sábados me acosté después de las 4 AM</span></div>
+    </div>
+    <p class="scroll">Bajá <i>↓</i></p>
+  </div>
+</section>
+
+
+<section class="slide" id="pasos">
+  <div class="wrap reveal">
+    <div class="chart-head">
+      <div><h3>¿Cuánto camino en un mes?</h3></div>
+      <div class="stat"><b>21.538</b><span>mi día más activo, el sábado 28/11</span></div>
+    </div>
+    <div class="frame">
+      <div style="min-height:439px" id="datawrapper-vis-GKCXT"><script type="text/javascript" defer src="https://datawrapper.dwcdn.net/GKCXT/embed.js" charset="utf-8" data-target="#datawrapper-vis-GKCXT"></script></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="objetivo">
+  <div class="wrap reveal">
+    <div class="chart-head">
+      <div><h3>¿Mi objetivo de pasos me queda chico?</h3></div>
+      <div class="stat"><b class="c-indigo">25 de 28</b><span>días superé los 7.000 pasos</span></div>
+    </div>
+    <div class="frame">
+      <div class='tableauPlaceholder' id='viz1796761336640' style='position: relative'>
+        <noscript><a href='#'><img alt='Dashboard 2 ' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Li&#47;Libro2_17966788173280&#47;Dashboard2&#47;1_rss.png' style='border: none' /></a></noscript>
+        <object class='tableauViz' style='display:none;'>
+          <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+          <param name='embed_code_version' value='3' />
+          <param name='site_root' value='' />
+          <param name='name' value='Libro2_17966788173280&#47;Dashboard2' />
+          <param name='tabs' value='no' />
+          <param name='toolbar' value='no' />
+          <param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Li&#47;Libro2_17966788173280&#47;Dashboard2&#47;1.png' />
+          <param name='animate_transition' value='yes' />
+          <param name='display_static_image' value='yes' />
+          <param name='display_spinner' value='yes' />
+          <param name='display_overlay' value='yes' />
+          <param name='display_count' value='yes' />
+          <param name='language' value='es-ES' />
+          <param name='filter' value='publish=yes' />
+        </object>
+      </div>
+    </div>
+    <p class="note">Los fines de semana, en coral, son los días que más camino.</p>
+  </div>
+</section>
+
+
+<section class="slide" id="deuda">
+  <div class="wrap reveal">
+    <div class="chart-head">
+      <div><h3>¿Duermo lo que mi cuerpo necesita?</h3></div>
+      <div class="stat"><b class="c-coral">22 de 28</b><span>noches dormí menos de lo necesario</span></div>
+    </div>
+    <div class="frame">
+      <div style="min-height:437px" id="datawrapper-vis-Y2UvI"><script type="text/javascript" defer src="https://datawrapper.dwcdn.net/Y2UvI/embed.js" charset="utf-8" data-target="#datawrapper-vis-Y2UvI"></script></div>
+    </div>
+    <p class="note">Sumadas, son 28 horas de deuda: como perder una noche entera por semana.</p>
+  </div>
+</section>
+
+<section class="slide" id="pijama">
+  <div class="wrap reveal">
+    <div class="chart-head">
+      <div><h3>¿Cómo duermo en realidad, noche por noche?</h3></div>
+      <div class="stat"><b class="c-coral">3 h 25 m</b><span>la peor noche del mes: sábado 28/11</span></div>
+    </div>
+    <div class="frame">
+      <object class="svg" data="sueno.svg" type="image/svg+xml" aria-label="Gantt de horarios de sueño por noche"></object>
+    </div>
+    <p class="note">Entre semana, una franja prolija de medianoche a las 8. Los sábados, la noche arranca de madrugada.</p>
+  </div>
+</section>
+
+
+<section class="slide" id="salida">
+  <div class="wrap reveal">
+    <div class="chart-head">
+      <div><h3>¿Qué le hace una noche de salida a mi cuerpo?</h3></div>
+      <div class="stat"><b class="c-coral">−45%</b><span>de Body Battery: de 61 a 34</span></div>
+    </div>
+    <div class="frame">
+      <div class="flourish-embed flourish-chart" data-src="visualisation/31189130"><script src="https://public.flourish.studio/resources/embed.js"></script></div>
+    </div>
+    <p class="note">Todo empeora a la vez: duermo 1,8 h menos y el pulso en reposo sube de 43 a 47.</p>
+  </div>
+</section>
+
+<section class="slide" id="mes">
+  <div class="wrap reveal">
+    <div class="chart-head">
+      <div><h3>¿Cómo se ve todo junto?</h3></div>
+    </div>
+    <div class="frame">
+      <div class='tableauPlaceholder' id='viz1796678872726' style='position: relative'>
+        <noscript><a href='#'><img alt='Dashboard 1 ' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Li&#47;Libro2_17966788173280&#47;Dashboard1&#47;1_rss.png' style='border: none' /></a></noscript>
+        <object class='tableauViz' style='display:none;'>
+          <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+          <param name='embed_code_version' value='3' />
+          <param name='site_root' value='' />
+          <param name='name' value='Libro2_17966788173280&#47;Dashboard1' />
+          <param name='tabs' value='no' />
+          <param name='toolbar' value='no' />
+          <param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Li&#47;Libro2_17966788173280&#47;Dashboard1&#47;1.png' />
+          <param name='animate_transition' value='yes' />
+          <param name='display_static_image' value='yes' />
+          <param name='display_spinner' value='yes' />
+          <param name='display_overlay' value='yes' />
+          <param name='display_count' value='yes' />
+          <param name='language' value='es-ES' />
+          <param name='filter' value='publish=yes' />
+        </object>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section class="slide dark end" id="cierre" data-dark>
+  <div class="wrap reveal">
+    <h2>¿Qué aprendí?</h2>
+    <div class="lessons">
+      <div><b>Me muevo de sobra</b><span>El objetivo de 7.000 pasos me queda chico: promedio casi el doble.</span></div>
+      <div><b>Duermo de menos</b><span>No es un mal día aislado: es una deuda que se acumula toda la semana.</span></div>
+      <div><b>El sábado lo cambia todo</b><span>Una noche de salida me cuesta horas de sueño, energía y pulso.</span></div>
+    </div>
+    <p class="foot">Datos: exportación propia de Garmin Connect, 9/11 al 6/12/2026. En el gráfico de horarios, cada noche lleva la fecha del día en que me acosté.<br>
+    Tomás Fernández · Visualización de la Información · Maestría en Ciencia de Datos, ITBA.</p>
+  </div>
+</section>
+
+<script>
+  // Tableau: tamaño de cada dashboard
+  [['viz1796761336640', 0.62], ['viz1796678872726', 0.75]].forEach(([id, ratio]) => {
+    const div = document.getElementById(id);
+    const viz = div.getElementsByTagName('object')[0];
+    viz.style.width = '100%';
+    viz.style.height = Math.max(480, Math.min(820, div.offsetWidth * ratio)) + 'px';
+    const s = document.createElement('script');
+    s.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+    viz.parentNode.insertBefore(s, viz);
+  });
+
+  // Barra de progreso
+  const bar = document.getElementById('progress');
+  addEventListener('scroll', () => {
+    const h = document.documentElement;
+    bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+  }, {passive: true});
+
+  // Navegación por puntos + animación de entrada
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = document.getElementById('dots');
+  slides.forEach(s => {
+    const a = document.createElement('a');
+    a.href = '#' + s.id; a.title = s.id;
+    dots.appendChild(a);
+  });
+  const links = [...dots.children];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.querySelector('.reveal')?.classList.add('in');
+      const i = slides.indexOf(e.target);
+      links.forEach((l, j) => l.classList.toggle('on', i === j));
+      dots.classList.toggle('dark', e.target.hasAttribute('data-dark'));
+    });
+  }, {threshold: 0.35});
+  slides.forEach(s => io.observe(s));
+
+  // Teclado: flechas / espacio para pasar de slide
+  addEventListener('keydown', e => {
+    if (!['ArrowDown','ArrowUp','PageDown','PageUp',' '].includes(e.key)) return;
+    const cur = links.findIndex(l => l.classList.contains('on'));
+    const next = (e.key === 'ArrowUp' || e.key === 'PageUp') ? cur - 1 : cur + 1;
+    if (slides[next]) { e.preventDefault(); slides[next].scrollIntoView({behavior:'smooth'}); }
+  });
+</script>
+</body>
+</html>
